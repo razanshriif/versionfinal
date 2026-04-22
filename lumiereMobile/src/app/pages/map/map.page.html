@@ -1,0 +1,61 @@
+<ion-header class="ion-no-border">
+  <div class="lum-logo-bar">
+    <div class="lum-logo-wrap">
+      <img src="assets/icon/lum.png" alt="L" />
+    </div>
+    <div class="lum-logo-actions">
+      <button class="lum-icon-btn" (click)="goToNotifications()">
+        <ion-icon name="notifications-outline"></ion-icon>
+      </button>
+      <button class="lum-icon-btn" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="lum-sub-bar">
+    <button class="lum-back-btn" (click)="navCtrl.back()">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </button>
+    <h1 class="lum-page-title">Suivi Live</h1>
+  </div>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="map-content">
+  <!-- The Leaflet map container -->
+  <div id="osm-map" class="map-container"></div>
+
+  <!-- Bottom Panel Info -->
+  <div class="map-bottom-info fade-up" *ngIf="selectedLivraison" [class.expanded]="isExpanded" (click)="toggleExpand()">
+    <div class="drag-handle"></div>
+    <div class="info-content">
+      <div class="info-header">
+        <div class="truck-pill">
+          <ion-icon name="bus-outline"></ion-icon>
+          <span>{{ selectedLivraison.orderNumber || '#' + selectedLivraison.id }}</span>
+        </div>
+        <div class="status-badge" [ngClass]="getStatusKey(selectedLivraison.statut)">
+          {{ getStatusLabel(selectedLivraison.statut) }}
+        </div>
+      </div>
+
+      <div class="location-details">
+        <div class="loc-row">
+          <div class="dot start"></div>
+          <div class="loc-text">
+            <span class="label">Départ</span>
+            <span class="value">{{ selectedLivraison.chargementVille || 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="route-line"></div>
+        <div class="loc-row">
+          <div class="dot end"></div>
+          <div class="loc-text">
+            <span class="label">Destination</span>
+            <span class="value">{{ selectedLivraison.livraisonVille || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

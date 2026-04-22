@@ -1,0 +1,190 @@
+@import 'leaflet/dist/leaflet.css';
+
+:host {
+    display: block;
+    height: 100%;
+}
+
+.map-content {
+    --background: var(--bg-app);
+    position: relative;
+}
+
+.map-container {
+    width: 100vw !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* --- Premium Markers --- */
+::ng-deep .custom-map-icon {
+    background: transparent !important;
+    border: none !important;
+
+    .marker-pin {
+        width: 32px;
+        height: 32px;
+        border-radius: 50% 50% 50% 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+        transform: rotate(-45deg);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        border: 2px solid #fff;
+
+        i {
+            transform: rotate(45deg);
+        }
+
+        &.start { background: #10b981; }
+        &.end { background: #ef4444; }
+    }
+
+    .truck-marker {
+        width: 44px;
+        height: 44px;
+        background: var(--orange);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 20px;
+        border: 3px solid #fff;
+        box-shadow: 0 8px 20px rgba(245, 146, 30, 0.4);
+        animation: pulse 2s infinite;
+    }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* --- Bottom Info Panel --- */
+.map-bottom-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 32px 32px 0 0;
+    padding: 12px 24px calc(24px + env(safe-area-inset-bottom));
+    z-index: 1000;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: grab;
+
+    &.expanded {
+        height: 60vh;
+        overflow-y: auto;
+    }
+
+    .drag-handle {
+        width: 40px;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        margin: 0 auto 20px;
+    }
+
+    .info-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+
+        .truck-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--orange-pale);
+            padding: 8px 16px;
+            border-radius: 100px;
+            color: var(--orange);
+            font-weight: 800;
+            font-size: 14px;
+
+            ion-icon { font-size: 18px; }
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 100px;
+            letter-spacing: 0.5px;
+
+            &.transit { background: #e0f2fe; color: #0369a1; }
+            &.ready { background: #fef3c7; color: #92400e; }
+            &.done { background: #dcfce7; color: #166534; }
+            &.pending { background: #f1f5f9; color: #475569; }
+        }
+    }
+
+    .location-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: relative;
+
+        .route-line {
+            position: absolute;
+            left: 5px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, #e2e8f0, #e2e8f0 4px, transparent 4px, transparent 8px);
+        }
+
+        .loc-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 10px 0;
+
+            .dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                margin-top: 4px;
+                border: 2px solid #fff;
+                box-shadow: 0 0 0 2px currentColor;
+                flex-shrink: 0;
+
+                &.start { color: #10b981; background: #10b981; }
+                &.end { color: #ef4444; background: #ef4444; }
+            }
+
+            .loc-text {
+                display: flex;
+                flex-direction: column;
+
+                .label {
+                    font-size: 10px;
+                    font-weight: 700;
+                    color: #94a3b8;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                }
+
+                .value {
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #1e293b;
+                }
+            }
+        }
+    }
+}
