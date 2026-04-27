@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { ToastController, ToastOptions } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircleOutline, alertCircleOutline, informationCircleOutline, warningOutline } from 'ionicons/icons';
@@ -54,3 +54,4 @@ export class ToastService {
         await toast.present();
     }
 }
+

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChatbotPage } from './chatbot.page';
 
 describe('ChatbotPage', () => {
@@ -15,3 +15,4 @@ describe('ChatbotPage', () => {
     expect(component).toBeTruthy();
   });
 });
+

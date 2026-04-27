@@ -1,4 +1,4 @@
-// src/app/models/demande.model.ts
+﻿// src/app/models/demande.model.ts
 // Updated to match backend Ordre entity
 
 export interface Demande {
@@ -55,3 +55,4 @@ export enum DemandeStatut {
 export interface CreateDemandeRequest extends Partial<Demande> {
   // Add any specific fields for creation if different
 }
+

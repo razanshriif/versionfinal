@@ -1,5 +1,5 @@
-// src/app/services/notification.service.ts
-// Adapté pour fonctionner avec le backend lumiere réel
+﻿// src/app/services/notification.service.ts
+// Adapté pour fonctionner avec le backend Otflow réel
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -127,3 +127,4 @@ export class NotificationService {
     return this.http.post<void>(`${this.API_URL}/test`, {}, this.authHeaders());
   }
 }
+

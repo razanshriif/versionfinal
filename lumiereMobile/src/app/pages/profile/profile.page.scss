@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :host {
     font-family: 'DM Sans', sans-serif;
@@ -53,6 +53,15 @@
     height: 90px;
     margin-bottom: 16px;
     cursor: pointer;
+
+    .avatar-img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 28px;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
 
     .avatar-initials {
         width: 90px;

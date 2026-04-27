@@ -58,11 +58,18 @@ export class ChatbotService {
     
     this.addMessage(userMessage);
     this.typingSubject.next(true);
-    
+
+    // Prepare history (last 10 messages)
+    const history = this.messagesSubject.value.slice(-10).map(m => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: m.content
+    }));
+
     // Envoyer au backend
     return new Observable(observer => {
       this.http.post<any>(`${this.API_URL}/message`, { 
         message,
+        history,
         platform: 'mobile'
       }).subscribe(
         response => {
@@ -163,7 +170,7 @@ export class ChatbotService {
    */
   private addWelcomeMessage() {
     const welcomeMessage: ChatMessage = {
-      content: 'Bonjour ! Je suis votre assistant virtuel Lumière Transport. Comment puis-je vous aider aujourd\'hui ?',
+      content: 'Bonjour ! Je suis votre assistant virtuel OTFLOW Transport. Comment puis-je vous aider aujourd\'hui ?',
       sender: 'bot',
       timestamp: new Date(),
       type: 'text'
@@ -229,3 +236,4 @@ export class ChatbotService {
     return this.http.post<void>(`${this.API_URL}/rate`, { messageId, rating });
   }
 }
+

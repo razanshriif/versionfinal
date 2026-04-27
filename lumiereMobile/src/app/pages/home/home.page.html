@@ -2,7 +2,7 @@
 <ion-header class="ion-no-border">
   <div class="lum-logo-bar">
     <div class="lum-logo-wrap">
-      <img src="assets/icon/lum.png" alt="L" />
+      <img src="assets/otflow-horizontal.png" alt="Otflow" />
     </div>
     <div class="lum-logo-actions">
       <button class="lum-icon-btn" (click)="goToNotifications()">
@@ -26,6 +26,13 @@
 
   <!-- Level 2: Greeting bar -->
   <div class="greeting-bar fade-up">
+    <!-- User Avatar with status dot -->
+    <div class="user-avatar-small" (click)="goToProfile()">
+      <img *ngIf="user?.profileImageBase64" [src]="user.profileImageBase64" class="avatar-img" />
+      <span *ngIf="!user?.profileImageBase64" class="avatar-initials">{{ getUserInitials() }}</span>
+      <div class="status-dot active"></div>
+    </div>
+
     <div class="greeting__info">
       <div class="greeting__date">{{ getCurrentDate() }}</div>
       <h1 class="greeting__name">{{ getUsername() }}</h1>
@@ -86,9 +93,8 @@
     <!-- Brouillons -->
     <section *ngIf="mesDrafts && mesDrafts.length > 0">
       <div class="sec-label fade-up">Brouillons</div>
-
       <div class="draft-list">
-        <div class="draft-card fade-up" *ngFor="let d of mesDrafts.slice(0, 3)" (click)="viewDemandeDetails(d)">
+        <div class="draft-card fade-up" *ngFor="let d of mesDrafts.slice(0, 2)" (click)="viewDemandeDetails(d)">
           <div class="draft__info">
             <span class="draft__name">{{ d.chargementNom || 'Nom non défini' }}</span>
             <span class="draft__date">{{ formatDate(d.dateSaisie) }}</span>
@@ -98,6 +104,38 @@
       </div>
     </section>
 
+    <!-- ── PREMIUM CHATBOT PILL CARD ── -->
+    <section class="chatbot-section fade-up">
+      <div class="chatbot-pill-card" (click)="navigateTo('/chatbot')">
+        <div class="chatbot-left">
+          <div class="chatbot-avatar-wrap">
+            <div class="pulsing-ring"></div>
+            <div class="pulsing-ring ring-2"></div>
+            <div class="chatbot-icon-box">
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chatbot-middle">
+          <div class="chatbot-title">Assistant Otflow</div>
+          <div class="chatbot-status">
+            <span class="status-dot-green"></span>
+            En ligne · Répondre maintenant
+          </div>
+        </div>
+
+        <div class="chatbot-right">
+          <div class="chatbot-arrow-btn">
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="spacer"></div>
   </div>
 </ion-content>
+
+
+

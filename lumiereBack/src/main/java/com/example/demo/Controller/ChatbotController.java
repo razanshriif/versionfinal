@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.security.Principal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -18,13 +19,14 @@ public class ChatbotController {
     private ChatbotService chatbotService;
 
     @PostMapping("/message")
-    public Map<String, String> getMessage(@RequestBody Map<String, String> request, Principal principal) {
+    public Map<String, String> getMessage(@RequestBody Map<String, Object> request, Principal principal) {
         try {
-            String userMessage = request.get("message");
-            String platform = request.getOrDefault("platform", "unknown");
+            String userMessage = (String) request.get("message");
+            String platform = (String) request.getOrDefault("platform", "unknown");
+            List<Map<String, String>> history = (List<Map<String, String>>) request.get("history");
             String userEmail = (principal != null) ? principal.getName() : null;
             
-            String botResponse = chatbotService.getChatResponse(userMessage, userEmail, platform);
+            String botResponse = chatbotService.getChatResponseWithHistory(userMessage, history, userEmail, platform);
             
             Map<String, String> response = new HashMap<>();
             response.put("response", botResponse);

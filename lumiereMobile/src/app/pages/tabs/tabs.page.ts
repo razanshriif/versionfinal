@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { IonRouterOutlet } from '@ionic/angular/standalone';
 
 @Component({
@@ -10,3 +10,4 @@ import { IonRouterOutlet } from '@ionic/angular/standalone';
     imports: [IonRouterOutlet]
 })
 export class TabsPage { }
+

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -50,7 +50,7 @@ export class CreatePage implements OnInit {
     client: '',
     nomclient: '',
     siteclient: 'SAL',
-    idedi: 'LUMIERE',
+    idedi: 'Otflow',
     codeclientcharg: '',
     chargementNom: '',
     chargementAdr1: '',
@@ -343,3 +343,4 @@ export class CreatePage implements OnInit {
     await toast.present();
   }
 }
+

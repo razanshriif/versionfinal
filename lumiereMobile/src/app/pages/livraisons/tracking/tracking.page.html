@@ -1,7 +1,7 @@
 <ion-header class="ion-no-border">
   <div class="lum-logo-bar">
     <div class="lum-logo-wrap">
-      <img src="assets/icon/lum.png" alt="L" />
+      <img src="assets/otflow-horizontal.png" alt="Otflow" />
     </div>
     <div class="lum-logo-actions">
       <button class="lum-icon-btn" (click)="navigateTo('/notifications')">
@@ -47,103 +47,121 @@
       <ion-icon name="cube-outline"></ion-icon>
       <p>Aucune expédition active pour le moment</p>
     </div>
-
     <!-- Tracking cards -->
     <div *ngIf="!loading && livraisons.length > 0">
-      <div class="order-card-premium fade-up" *ngFor="let livraison of livraisons; let i = index" 
+      <div class="tracking-card fade-up" *ngFor="let livraison of livraisons; let i = index" 
            [style.animation-delay]="i * 0.1 + 's'">
         
-        <!-- Section 1: Header Identity -->
-        <div class="order-card-header">
-          <div class="client-info">
+        <!-- Card Header -->
+        <div class="card-top">
+          <div class="order-identity">
+            <span class="ref-pill">{{ livraison.orderNumber || '#' + livraison.id }}</span>
             <h3>{{ livraison.nomclient || livraison.client }}</h3>
-            <span class="order-ref">{{ livraison.orderNumber || '#' + livraison.id }}</span>
+            <div class="tracing-label">
+              <ion-icon name="analytics-outline"></ion-icon>
+              <span>Traçage du trajet</span>
+            </div>
           </div>
-          <div class="date-badges">
-            <div class="date-badge">
-              <ion-icon name="time-outline"></ion-icon>
-              <span>Saisie: {{ formatDate(livraison.chargementDate) }}</span>
+          <div class="delivery-estimate" *ngIf="livraison.livraisonDate">
+            <span class="label">Estimation</span>
+            <span class="value">{{ formatDate(livraison.livraisonDate) }}</span>
+          </div>
+        </div>
+
+        <!-- Route Section -->
+        <div class="route-box">
+          <div class="path-visual">
+            <div class="node start">
+              <div class="node-icon"><ion-icon name="business"></ion-icon></div>
+              <div class="node-info">
+                <span class="location">{{ livraison.chargementVille || 'Origine' }}</span>
+                <span class="entity">{{ livraison.chargementNom || 'Entrepôt' }}</span>
+              </div>
+            </div>
+            
+            <div class="path-line">
+              <div class="progress-bar" [style.width]="getStepProgress(livraison.statut) + '%'"></div>
+              <ion-icon name="chevron-forward-outline" class="moving-arrow"></ion-icon>
+            </div>
+
+            <div class="node end">
+              <div class="node-icon"><ion-icon name="location"></ion-icon></div>
+              <div class="node-info">
+                <span class="location">{{ livraison.livraisonVille || 'Destination' }}</span>
+                <span class="entity">Tunisie</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Section 2: Route & Progression -->
-        <div class="order-route-progression">
-          <div class="cities-row">
-            <div class="city-item">
-              <span class="city-dot start"></span>
-              <div class="city-content">
-                <span class="city-name">{{ livraison.chargementVille || 'Source' }}</span>
-                <span class="city-sub">{{ livraison.chargementNom || 'Entrepôt' }}</span>
-              </div>
-            </div>
-            <div class="city-item end">
-              <span class="city-dot end"></span>
-              <div class="city-content">
-                <span class="city-name">{{ livraison.livraisonVille || 'Destination' }}</span>
-                <span class="city-sub">Tunisie</span>
-              </div>
-            </div>
+        <!-- Modern Stepper with Icons -->
+        <div class="modern-stepper">
+          <div class="step-line-bg">
+            <div class="step-line-fill" [style.width]="getStepProgress(livraison.statut) + '%'"></div>
           </div>
-
-          <!-- The Stepper (Mobile Optimized 6 Steps) -->
-          <div class="progression-stepper">
-            <div class="step-line">
-                <div class="fill" [style.width]="getStepProgress(livraison.statut) + '%'"></div>
+          <div class="steps-container">
+            <div class="step" [class.active]="isStepActive(0, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 0">
+              <div class="step-icon"><ion-icon name="business-outline"></ion-icon></div>
+              <span>Départ</span>
             </div>
-            <div class="steps-row">
-                <div class="step" [class.active]="isStepActive(0, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="business-outline"></ion-icon></div>
-                    <span>Départ</span>
-                </div>
-                <div class="step" [class.active]="isStepActive(1, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="file-tray-full-outline"></ion-icon></div>
-                    <span>Chargemt</span>
-                </div>
-                <div class="step" [class.active]="isStepActive(2, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="bus-outline"></ion-icon></div>
-                    <span>Chargé</span>
-                </div>
-                <div class="step" [class.active]="isStepActive(3, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="map-outline"></ion-icon></div>
-                    <span>Livrais.</span>
-                </div>
-                <div class="step" [class.active]="isStepActive(4, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="checkmark-done-outline"></ion-icon></div>
-                    <span>Livré</span>
-                </div>
-                <div class="step" [class.active]="isStepActive(5, livraison.statut)">
-                    <div class="step-circle"><ion-icon name="flag-outline"></ion-icon></div>
-                    <span>Fin</span>
-                </div>
+            <div class="step" [class.active]="isStepActive(1, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 1">
+              <div class="step-icon"><ion-icon name="file-tray-full-outline"></ion-icon></div>
+              <span>Chargemt</span>
+            </div>
+            <div class="step" [class.active]="isStepActive(2, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 2">
+              <div class="step-icon"><ion-icon name="bus-outline"></ion-icon></div>
+              <span>Chargé</span>
+            </div>
+            <div class="step" [class.active]="isStepActive(3, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 3">
+              <div class="step-icon"><ion-icon name="map-outline"></ion-icon></div>
+              <span>Livrais.</span>
+            </div>
+            <div class="step" [class.active]="isStepActive(4, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 4">
+              <div class="step-icon"><ion-icon name="checkmark-done-outline"></ion-icon></div>
+              <span>Livré</span>
+            </div>
+            <div class="step" [class.active]="isStepActive(5, livraison.statut)" [class.completed]="getStepIndex(livraison.statut) > 5">
+              <div class="step-icon"><ion-icon name="flag-outline"></ion-icon></div>
+              <span>Fin</span>
             </div>
           </div>
         </div>
 
-        <!-- Section 3: Details Tags -->
-        <div class="order-details-tags">
-            <span class="tag-badge site">SAL</span>
-            <span class="tag-badge truck">{{ livraison.matricule || 'T003' }}</span>
-            <span class="tag-badge pal" *ngIf="livraison.voycle">
-                <ion-icon name="layers-outline"></ion-icon>
-                {{ livraison.voycle }}
+        <!-- Meta Info & Badges -->
+        <div class="card-meta">
+          <div class="info-badges">
+            <span class="badge site">SAL</span>
+            <span class="badge voy" *ngIf="livraison.voycle">
+              <ion-icon name="layers-outline"></ion-icon>
+              {{ livraison.voycle }}
             </span>
-            <div class="spacer"></div>
-            <div class="status-pill-minimal" [ngClass]="getStatusKey(livraison.statut)">
-                {{ getStatusLabel(livraison.statut) }}
-            </div>
-        </div>
+            <span class="badge truck" *ngIf="livraison.matricule">
+              <ion-icon name="bus-outline"></ion-icon>
+              {{ livraison.matricule }}
+            </span>
+          </div>
 
-        <!-- Section 4: Actions -->
-        <div class="order-card-actions">
-            <button class="action-btn map" (click)="selectLivraison(livraison); viewOnMap(); $event.stopPropagation()">
-                <ion-icon name="map-outline"></ion-icon>
-                <span>Live Map</span>
+          <div class="specs">
+            <div class="spec-item" *ngIf="livraison.poids">
+              <ion-icon name="barbell-outline"></ion-icon>
+              <span>{{ livraison.poids }}kg</span>
+            </div>
+            <div class="spec-item" *ngIf="livraison.nombrePalettes">
+              <ion-icon name="cube-outline"></ion-icon>
+              <span>{{ livraison.nombrePalettes }} pal</span>
+            </div>
+          </div>
+          
+          <div class="card-actions">
+            <button class="btn-secondary" (click)="selectLivraison(livraison); viewDetails(livraison); $event.stopPropagation()">
+              <ion-icon name="eye-outline"></ion-icon>
+              <span>Détails</span>
             </button>
-            <button class="action-btn view" (click)="selectLivraison(livraison); viewDetails(livraison); $event.stopPropagation()">
-                <ion-icon name="eye-outline"></ion-icon>
-                <span>Détails</span>
+            <button class="btn-primary" (click)="selectLivraison(livraison); viewOnMap(); $event.stopPropagation()">
+              <ion-icon name="map-outline"></ion-icon>
+              <span>Live Map</span>
             </button>
+          </div>
         </div>
       </div>
     </div>
@@ -151,3 +169,6 @@
     <div class="spacer"></div>
   </div>
 </ion-content>
+
+
+

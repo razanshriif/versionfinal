@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon, IonHeader, IonSpinner } from '@ionic/angular/standalone';
@@ -168,3 +168,4 @@ export class NotificationsPage implements OnInit {
     this.navCtrl.navigateRoot('/login');
   }
 }
+

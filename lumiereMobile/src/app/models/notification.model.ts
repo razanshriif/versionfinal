@@ -1,4 +1,4 @@
-// src/app/models/notification.model.ts
+﻿// src/app/models/notification.model.ts
 // Adapté pour correspondre à l'entité backend Notification
 
 export interface Notification {
@@ -23,3 +23,4 @@ export interface NotificationSettings {
   pushNotifications: boolean;
   smsNotifications: boolean;
 }
+

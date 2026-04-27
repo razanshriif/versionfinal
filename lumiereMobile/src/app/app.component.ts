@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { CommonModule } from '@angular/common';
@@ -243,3 +243,4 @@ export class AppComponent {
     this.showAddMenu = !this.showAddMenu;
   }
 }
+

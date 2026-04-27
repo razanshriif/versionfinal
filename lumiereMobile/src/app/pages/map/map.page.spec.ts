@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapPage } from './map.page';
 
 describe('MapPage', () => {
@@ -15,3 +15,4 @@ describe('MapPage', () => {
     expect(component).toBeTruthy();
   });
 });
+

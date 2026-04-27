@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   height: 100%;
 }
@@ -14,10 +14,10 @@
 // ── Header Level 2: Greeting ──
 .greeting-bar {
   background: #fff;
-  padding: 24px 16px;
+  padding: 18px 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   position: relative;
 
   &::after {
@@ -48,7 +48,61 @@
     }
   }
 
+  .user-avatar-small {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+
+    .avatar-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .avatar-initials {
+      width: 48px;
+      height: 48px;
+      background: var(--orange-pale);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--orange);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 13px;
+      height: 13px;
+      background: #10b981;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      
+      &.active {
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        animation: pulse 2s infinite;
+      }
+    }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
   .rappel-btn {
+    margin-left: auto;
     width: 46px;
     height: 46px;
     border-radius: 15px;
@@ -73,7 +127,7 @@
 
 // ── Section Styles ──
 section {
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
 .sec-label {
@@ -82,7 +136,7 @@ section {
   color: var(--text-sub);
   letter-spacing: 2px;
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 // ── Action Grid 2x2 ──
@@ -217,6 +271,120 @@ section {
   }
 }
 
+// ── Chatbot Pill Card ──
+.chatbot-section {
+  margin-top: 16px;
+}
+
+.chatbot-pill-card {
+  background: #fff;
+  border: 1px solid #fed7aa; // Warm orange border
+  border-radius: 20px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.chatbot-left {
+  .chatbot-avatar-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .chatbot-icon-box {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      background: var(--orange);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+
+      ion-icon {
+        font-size: 20px;
+        color: #fff;
+      }
+    }
+
+    .pulsing-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid #fed7aa;
+      border-radius: 50%;
+      animation: ripple 2s infinite cubic-bezier(0.25, 0, 0, 1);
+      z-index: 1;
+
+      &.ring-2 {
+        animation-delay: 0.5s;
+      }
+    }
+  }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.chatbot-middle {
+  flex: 1;
+
+  .chatbot-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0px;
+  }
+
+  .chatbot-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+
+    .status-dot-green {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+  }
+}
+
+.chatbot-right {
+  .chatbot-arrow-btn {
+    width: 34px;
+    height: 34px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(249, 115, 22, 0.2);
+
+    ion-icon {
+      font-size: 16px;
+      color: #fff;
+    }
+  }
+}
+
 .spacer {
-  height: 40px;
+  height: 60px;
 }

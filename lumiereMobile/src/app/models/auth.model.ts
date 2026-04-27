@@ -1,4 +1,4 @@
-export interface LoginRequest {
+﻿export interface LoginRequest {
   email: string;
   password: string;
 }
@@ -13,3 +13,4 @@ export interface RegisterRequest {
 export interface AuthResponse {
   token: string;
 }
+

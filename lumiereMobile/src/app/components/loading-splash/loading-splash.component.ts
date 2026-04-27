@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LoadingService } from '../../services/loading.service';
 
@@ -20,3 +20,4 @@ export class LoadingSplashComponent implements OnInit {
         });
     }
 }
+

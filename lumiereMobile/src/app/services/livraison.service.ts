@@ -1,5 +1,5 @@
-// src/app/services/livraison.service.ts
-// Adapté pour fonctionner avec le backend lumiere réel
+﻿// src/app/services/livraison.service.ts
+// Adapté pour fonctionner avec le backend Otflow réel
 // Les livraisons correspondent aux ordres avec statut EN_COURS_DE_LIVRAISON ou LIVRE
 
 import { Injectable } from '@angular/core';
@@ -25,6 +25,11 @@ export interface LivraisonSimple {
   statut: string;
   voycle?: string;
   commentaires?: string[];
+  poids?: number;
+  nombrePalettes?: number;
+  volume?: number;
+  siteclient?: string;
+  codeArticle?: string;
 }
 
 @Injectable({
@@ -104,3 +109,4 @@ export class LivraisonService {
     return this.http.get(`${this.API_URL}/statistiques`, this.authHeaders());
   }
 }
+

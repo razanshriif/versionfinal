@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, LoadingController, ToastController, NavController } from '@ionic/angular';
@@ -130,3 +130,4 @@ export class DetailsPage implements OnInit {
     toast.present();
   }
 }
+

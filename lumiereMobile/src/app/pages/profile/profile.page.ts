@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,7 +12,8 @@ import {
   IonButtons,
   IonIcon,
   IonSpinner,
-  AlertController
+  AlertController,
+  LoadingController
 } from '@ionic/angular/standalone';
 import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -21,7 +22,7 @@ import {
   logOutOutline, personOutline, mailOutline, callOutline,
   lockClosedOutline, notificationsOutline, chevronForwardOutline,
   shieldCheckmarkOutline, closeCircleOutline, informationCircleOutline,
-  checkmarkOutline, shieldOutline, shieldCheckmark
+  checkmarkOutline, shieldOutline, shieldCheckmark, cameraOutline
 } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
@@ -63,6 +64,7 @@ export class ProfilePage implements OnInit {
     public router: Router,
     private toastService: ToastService,
     private alertController: AlertController,
+    private loadingController: LoadingController,
     public navCtrl: NavController,
     private http: HttpClient
   ) {
@@ -70,7 +72,8 @@ export class ProfilePage implements OnInit {
       chatbubbleEllipsesOutline, arrowBackOutline, createOutline, keyOutline, logOutOutline,
       personOutline, mailOutline, callOutline, lockClosedOutline, notificationsOutline,
       chevronForwardOutline, shieldCheckmarkOutline, closeCircleOutline,
-      informationCircleOutline, checkmarkOutline, shieldOutline, shieldCheckmark
+      informationCircleOutline, checkmarkOutline, shieldOutline, shieldCheckmark,
+      cameraOutline
     });
   }
 
@@ -178,4 +181,51 @@ export class ProfilePage implements OnInit {
   editField(field: string) {
     // Kept for template compatibility
   }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        const base64 = e.target.result;
+        this.uploadAvatar(base64);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  async uploadAvatar(base64: string) {
+    if (!this.user.id) return;
+    
+    const loading = await this.loadingController.create({
+      message: 'Mise à jour de la photo...',
+    });
+    await loading.present();
+
+    const body = {
+      firstname: this.user.firstname,
+      lastname: this.user.lastname,
+      profileImageBase64: base64
+    };
+
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+
+    this.http.put(`${environment.apiUrl}/v1/users/${this.user.id}/profile`, body, { headers }).subscribe({
+      next: (res: any) => {
+        this.user = res;
+        this.toastService.show('Photo de profil mise à jour !', 'success');
+        loading.dismiss();
+      },
+      error: (err) => {
+        console.error('Error updating profile image:', err);
+        this.toastService.show('Erreur lors de la mise à jour', 'error');
+        loading.dismiss();
+      }
+    });
+  }
 }
+

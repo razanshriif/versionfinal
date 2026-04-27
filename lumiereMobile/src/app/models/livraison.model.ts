@@ -1,4 +1,4 @@
-// src/app/models/livraison.model.ts
+﻿// src/app/models/livraison.model.ts
 
 export interface Livraison {
   id: number;
@@ -130,3 +130,4 @@ export enum EventType {
   LIVRAISON = 'LIVRAISON',
   CLOTURE = 'CLOTURE'
 }
+

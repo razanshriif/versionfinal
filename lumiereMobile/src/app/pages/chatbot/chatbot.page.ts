@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+﻿import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -151,7 +151,7 @@ export class ChatbotPage implements OnInit {
         const rappel = {
           id: Date.now().toString(),
           titre: titre.charAt(0).toUpperCase() + titre.slice(1),
-          note: 'Généré automatiquement par l\'IA Lumière',
+          note: 'Généré automatiquement par l\'IA OTFLOW',
           date: rappelDate,
           fait: false,
           source: 'ia'
@@ -211,3 +211,4 @@ export class ChatbotPage implements OnInit {
     this.chatbotService.clearHistory();
   }
 }
+

@@ -1,4 +1,4 @@
-import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+﻿import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -91,6 +91,11 @@ export class LoginPage implements OnInit {
           // Initialiser les notifications après login
           this.notificationService.initAfterLogin();
 
+          // Blur any active element (like the login button) to prevent focus retention in hidden page
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+
           this.router.navigate(['/home']);
         },
         error: async (error) => {
@@ -168,3 +173,4 @@ export class LoginPage implements OnInit {
   }
 
 }
+

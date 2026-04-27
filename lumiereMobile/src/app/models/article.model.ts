@@ -1,4 +1,4 @@
-export interface Article {
+﻿export interface Article {
     id: number;
     codeArticle: string;
     label: string;
@@ -11,3 +11,4 @@ export interface Article {
     vente?: number;
     achat?: number;
 }
+

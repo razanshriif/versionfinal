@@ -1,4 +1,4 @@
-import { Client } from '../models/client.model';
+﻿import { Client } from '../models/client.model';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -46,3 +46,4 @@ export class ClientService {
     return this.http.get<number>(`${this.api}/count`, this.authHeaders());
   }
 }
+

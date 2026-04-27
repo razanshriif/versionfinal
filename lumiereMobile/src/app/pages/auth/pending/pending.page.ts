@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+﻿import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -75,7 +75,7 @@ export class PendingPage implements OnInit, OnDestroy {
                     this.stopPolling();
                     sessionStorage.removeItem('pending_email');
                     const toast = await this.toastCtrl.create({
-                        message: 'Votre compte a été activé. Bienvenue sur Lumière.',
+                        message: 'Votre compte a été activé. Bienvenue sur OTFLOW.',
                         color: 'success',
                         duration: 4000,
                         position: 'top'
@@ -108,3 +108,4 @@ export class PendingPage implements OnInit, OnDestroy {
         this.router.navigate(['/login']);
     }
 }
+

@@ -18,7 +18,8 @@ import {
   calendarClearOutline, mapOutline, personCircleOutline, busOutline, 
   repeatOutline, logOutOutline, notificationsOutline, timeOutline,
   businessOutline, checkmarkDoneOutline, layersOutline, eyeOutline,
-  fileTrayFullOutline, flagOutline
+  fileTrayFullOutline, flagOutline, barbellOutline, business, location,
+  chevronForwardOutline, chevronDownOutline, analyticsOutline
 } from 'ionicons/icons';
 import { LivraisonService, LivraisonSimple } from '../../../services/livraison.service';
 import { Subscription } from 'rxjs';
@@ -53,11 +54,30 @@ export class TrackingPage implements OnInit, OnDestroy {
     public navCtrl: NavController
   ) {
     addIcons({ 
-      chatbubbleEllipsesOutline, arrowBackOutline, refreshOutline, cubeOutline, 
-      calendarClearOutline, mapOutline, personCircleOutline, busOutline, 
-      repeatOutline, logOutOutline, notificationsOutline, timeOutline,
-      businessOutline, checkmarkDoneOutline, layersOutline, eyeOutline,
-      fileTrayFullOutline, flagOutline
+      'chatbubble-ellipses-outline': chatbubbleEllipsesOutline,
+      'arrow-back-outline': arrowBackOutline,
+      'refresh-outline': refreshOutline,
+      'cube-outline': cubeOutline,
+      'calendar-clear-outline': calendarClearOutline,
+      'map-outline': mapOutline,
+      'person-circle-outline': personCircleOutline,
+      'bus-outline': busOutline,
+      'repeat-outline': repeatOutline,
+      'log-out-outline': logOutOutline,
+      'notifications-outline': notificationsOutline,
+      'time-outline': timeOutline,
+      'business-outline': businessOutline,
+      'checkmark-done-outline': checkmarkDoneOutline,
+      'layers-outline': layersOutline,
+      'eye-outline': eyeOutline,
+      'file-tray-full-outline': fileTrayFullOutline,
+      'flag-outline': flagOutline,
+      'barbell-outline': barbellOutline,
+      'business': business,
+      'location': location,
+      'chevron-forward-outline': chevronForwardOutline,
+      'chevron-down-outline': chevronDownOutline,
+      'analytics-outline': analyticsOutline
     });
   }
 
@@ -204,6 +224,17 @@ export class TrackingPage implements OnInit, OnDestroy {
     return false;
   }
 
+  getStepIndex(statut: string): number {
+    const currentProgress = this.getStepProgress(statut);
+    if (currentProgress >= 100) return 6;
+    if (currentProgress >= 85) return 5;
+    if (currentProgress >= 60) return 4;
+    if (currentProgress >= 40) return 3;
+    if (currentProgress >= 25) return 2;
+    if (currentProgress >= 5) return 1;
+    return 0;
+  }
+
   viewDetails(livraison: LivraisonSimple) {
     this.selectLivraison(livraison);
     // On pourrait naviguer vers une page détail ou ouvrir un modal.
@@ -252,3 +283,4 @@ export class TrackingPage implements OnInit, OnDestroy {
     this.navCtrl.navigateRoot('/login');
   }
 }
+

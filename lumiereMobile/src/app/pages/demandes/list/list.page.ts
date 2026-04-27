@@ -63,12 +63,14 @@ import {
 export class ListPage implements OnInit {
   demandes: Demande[] = [];
   draftDemandes: Demande[] = [];
+  pendingDemandes: Demande[] = [];
   confirmedDemandes: Demande[] = [];
   loading = false;
   searchTerm = '';
   selectedStatut = '';
-  listMode: 'confirmed' | 'draft' = 'draft';
+  listMode: 'confirmed' | 'draft' | 'pending' = 'draft';
   draftCount = 0;
+  pendingCount = 0;
   confirmedCount = 0;
   stats = { notifications: 0 };
 
@@ -170,26 +172,36 @@ export class ListPage implements OnInit {
 
   private applyFilters() {
     const term = this.searchTerm.toLowerCase();
+    const matchTerm = (d: Demande) =>
+      !term ||
+      (d as any).nomclient?.toLowerCase().includes(term) ||
+      (d as any).orderNumber?.toLowerCase().includes(term) ||
+      (d as any).client?.toLowerCase().includes(term);
 
-    // Filter Drafts
+    // Filter Drafts (NON_CONFIRME / BROUILLON)
     this.draftDemandes = this.allDemandes.filter(d => {
       const status = (d.statut || '').toString().trim().toUpperCase();
-      const isDraft = status === 'NON_CONFIRME' || status === 'BROUILLON';
-      return isDraft &&
-        (!term || (d as any).nomclient?.toLowerCase().includes(term) || (d as any).orderNumber?.toLowerCase().includes(term) || (d as any).client?.toLowerCase().includes(term));
+      return (status === 'NON_CONFIRME' || status === 'BROUILLON') && matchTerm(d);
     });
 
-    // Filter Confirmed
+    // Filter Pending (NON_PLANIFIE — confirmed but not yet scheduled)
+    this.pendingDemandes = this.allDemandes.filter(d => {
+      const status = (d.statut || '').toString().trim().toUpperCase();
+      return status === 'NON_PLANIFIE' && matchTerm(d);
+    });
+
+    // Filter Confirmed (everything else)
     this.confirmedDemandes = this.allDemandes.filter(d => {
       const status = (d.statut || '').toString().trim().toUpperCase();
-      const isDraft = status === 'NON_CONFIRME' || status === 'BROUILLON';
-      return !isDraft &&
+      const isExcluded = status === 'NON_CONFIRME' || status === 'BROUILLON' || status === 'NON_PLANIFIE';
+      return !isExcluded &&
         (!this.selectedStatut || status === this.selectedStatut.toUpperCase()) &&
-        (!term || (d as any).nomclient?.toLowerCase().includes(term) || (d as any).orderNumber?.toLowerCase().includes(term) || (d as any).client?.toLowerCase().includes(term));
+        matchTerm(d);
     });
 
-    // Keep 'demandes' for count total if needed
-    this.demandes = this.listMode === 'draft' ? this.draftDemandes : this.confirmedDemandes;
+    this.demandes = this.listMode === 'draft' ? this.draftDemandes
+      : this.listMode === 'pending' ? this.pendingDemandes
+      : this.confirmedDemandes;
   }
 
   onSearch(event: any) {
@@ -209,33 +221,34 @@ export class ListPage implements OnInit {
 
   private updateCounts() {
     this.draftCount = this.allDemandes.filter(d => {
-      const status = (d.statut || '').toString().trim().toUpperCase();
-      return status === 'NON_CONFIRME' || status === 'BROUILLON';
+      const s = (d.statut || '').toString().trim().toUpperCase();
+      return s === 'NON_CONFIRME' || s === 'BROUILLON';
+    }).length;
+    this.pendingCount = this.allDemandes.filter(d => {
+      return (d.statut || '').toString().trim().toUpperCase() === 'NON_PLANIFIE';
     }).length;
     this.confirmedCount = this.allDemandes.filter(d => {
-      const status = (d.statut || '').toString().trim().toUpperCase();
-      return status !== 'NON_CONFIRME' && status !== 'BROUILLON';
+      const s = (d.statut || '').toString().trim().toUpperCase();
+      return s !== 'NON_CONFIRME' && s !== 'BROUILLON' && s !== 'NON_PLANIFIE';
     }).length;
   }
 
-  setListMode(mode: 'confirmed' | 'draft') {
+  setListMode(mode: 'confirmed' | 'draft' | 'pending') {
     if (this.listMode === mode) return;
     this.listMode = mode;
     this.isScrolling = true;
 
     if (!this.swipeContainer || !this.swipeContainer.nativeElement) return;
     const container = this.swipeContainer.nativeElement;
-    const scrollAmount = mode === 'draft' ? 0 : container.offsetWidth;
+    const colIndex = mode === 'draft' ? 0 : mode === 'pending' ? 1 : 2;
+    const scrollAmount = colIndex * container.offsetWidth;
 
     container.scrollTo({
       left: scrollAmount,
       behavior: 'smooth'
     });
 
-    // Reset scrolling flag after animation
-    setTimeout(() => {
-      this.isScrolling = false;
-    }, 500);
+    setTimeout(() => { this.isScrolling = false; }, 500);
   }
 
   onScroll(event: any) {
@@ -243,9 +256,15 @@ export class ListPage implements OnInit {
 
     const scrollLeft = event.target.scrollLeft;
     const width = event.target.offsetWidth;
-    const threshold = width / 2;
 
-    const newMode = scrollLeft < threshold ? 'draft' : 'confirmed';
+    let newMode: 'draft' | 'pending' | 'confirmed';
+    if (scrollLeft < width * 0.5) {
+      newMode = 'draft';
+    } else if (scrollLeft < width * 1.5) {
+      newMode = 'pending';
+    } else {
+      newMode = 'confirmed';
+    }
 
     if (this.listMode !== newMode) {
       this.listMode = newMode;
@@ -433,3 +452,4 @@ export class ListPage implements OnInit {
     await toast.present();
   }
 }
+

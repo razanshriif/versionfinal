@@ -1,4 +1,4 @@
-// Header logo (right side)
+﻿// Header logo (right side)
 :host ion-header .header-right-group .global-logo {
     height: 38px;
     width: auto;
@@ -226,7 +226,7 @@
         color: #1d4ed8;
 
         .status-dot {
-            background: var(--lumiere-primary);
+            background: var(--Otflow-primary);
         }
     }
 
@@ -323,7 +323,7 @@
             flex-shrink: 0;
 
             &.pickup {
-                background: var(--lumiere-primary);
+                background: var(--Otflow-primary);
                 box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
             }
 

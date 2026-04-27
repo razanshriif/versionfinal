@@ -1,4 +1,4 @@
-import { Injectable, Renderer2, RendererFactory2 } from '@angular/core';
+﻿import { Injectable, Renderer2, RendererFactory2 } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 import { BehaviorSubject } from 'rxjs';
 
@@ -9,7 +9,7 @@ export class ThemeService {
     private renderer: Renderer2;
     private darkMode = new BehaviorSubject<boolean>(false);
     public darkMode$ = this.darkMode.asObservable();
-    private readonly THEME_KEY = 'lumiere_theme_preference';
+    private readonly THEME_KEY = 'Otflow_theme_preference';
 
     constructor(rendererFactory: RendererFactory2) {
         this.renderer = rendererFactory.createRenderer(null, null);
@@ -45,3 +45,4 @@ export class ThemeService {
         return this.darkMode.value;
     }
 }
+

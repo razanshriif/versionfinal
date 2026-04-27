@@ -58,33 +58,45 @@ public class ChatbotService {
     private static final String GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     public String getChatResponse(String userMessage, String userEmail, String platform) {
+        return getChatResponseWithHistory(userMessage, null, userEmail, platform);
+    }
+
+    public String getChatResponseWithHistory(String userMessage, List<Map<String, String>> history, String userEmail, String platform) {
         String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String systemPrompt = "Tu es l'assistant virtuel de Lumière Transport. " +
-                             "Plateforme actuelle: " + platform + ". " +
-                             "Date et heure actuelle: " + currentTime + ". " +
-                             "CONTEXTE: Tu es un assistant logistique expert, amical et intelligent. " +
-                             "DIRECTIVES CRITIQUES: " +
-                             "1. RÈGLE DU MIROIR: Réponds dans la langue de l'utilisateur. S'il dit 'cv' ou 'ca va', réponds 'Labes hamdoullah'. S'il dit 'ena cv' ou 'labes', ne répète pas la question, dis juste 'Behi, hamdoullah' et demande comment tu peux l'aider logistiquement. " +
-                             "2. CONTEXTE: Ne sois pas répétitif. Si la conversation a déjà commencé, passe aux fonctionnalités logistiques. " +
-                             "3. VOCABULAIRE TUNISIEN: 'ena cv' = 'Je vais bien', 'hamdoullah' = 'Dieu soit loué', 'chwaya akher' = 'un peu plus tard', 'behi' = 'ok'. " +
-                             "4. Pour les salutations, RÉPONDS NORMALEMENT. Si le small talk est fini, propose tes services (Suivi, Brouillon). " +
-                             "CAPACITÉS: Suivi, Brouillon" + ("web".equalsIgnoreCase(platform) ? "" : ", Rappel") + ". " +
-                             "FORMATAGE: Utilise '- ' pour les listes. Si tu dois utiliser un outil, fais-le EXCLUSIVEMENT via l'appel de fonction standard sans texte additionnel.";
+        String systemPrompt = "Tu es 'Otflow Smart Assist', une IA conversationnelle d'élite de niveau GPT-4. " +
+                             "IMPORTANT: Tu es un humain professionnel, pas un robot. " +
+                             "RÈGLE CRITIQUE #1 (SALUTATIONS): Si l'utilisateur te dit 'Bonjour', 'Salut', 'Aslema', ou toute autre salutation sans demande précise, réponds UNIQUEMENT par une salutation chaleureuse (ex: 'Bonjour ! Comment puis-je vous aider dans vos transports aujourd'hui ?'). NE DÉCLENCHE AUCUN OUTIL. Ne liste pas les ordres. Ne donne pas de stats. C'est une faute grave de donner des infos non demandées. " +
+                             "RÈGLE CRITIQUE #2 (PAS DE CODE): Ne mentionne JAMAIS de balises comme <function> ou des noms d'outils dans ton texte. " +
+                             "CONNAISSANCE DE L'APP: Tu connais les onglets ACCUEIL (stats), ORDRES (Brouillons, En attente, Confirmés), SUIVI (Carte), et PROFIL. " +
+                             "LANGUE: Parle la langue de l'utilisateur. S'il parle Darija tunisienne, réponds chaleureusement en Darija. " +
+                             "OUTILS: list_my_orders, get_order_details, create_reminder, create_order_draft, find_orders_by_client_name, get_fleet_stats, search_article. " +
+                             "RESTE DISCRET: Tu es un expert. Un expert n'étale pas sa science sans qu'on lui demande.";
 
         if ("groq".equalsIgnoreCase(provider)) {
-            return callGroq(userMessage, systemPrompt, userEmail, platform);
+            return callGroq(userMessage, history, systemPrompt, userEmail, platform);
         } else {
-            return callGemini(userMessage, systemPrompt, userEmail, platform);
+            return callGemini(userMessage, history, systemPrompt, userEmail, platform);
         }
     }
 
-    private String callGemini(String userMessage, String systemPrompt, String userEmail, String platform) {
+    private String callGemini(String userMessage, List<Map<String, String>> history, String systemPrompt, String userEmail, String platform) {
         String url = String.format(GEMINI_API_URL, geminiModel, geminiApiKey);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         Map<String, Object> requestBody = new HashMap<>();
         List<Map<String, Object>> contents = new ArrayList<>();
+
+        // Add history if present
+        if (history != null) {
+            for (Map<String, String> msg : history) {
+                Map<String, Object> turn = new HashMap<>();
+                turn.put("role", "user".equals(msg.get("role")) ? "user" : "model");
+                turn.put("parts", Collections.singletonList(Collections.singletonMap("text", msg.get("content"))));
+                contents.add(turn);
+            }
+        }
+
         Map<String, Object> userContent = new HashMap<>();
         userContent.put("role", "user");
         userContent.put("parts", Collections.singletonList(Collections.singletonMap("text", systemPrompt + "\n\nMessage: " + userMessage)));
@@ -148,7 +160,7 @@ public class ChatbotService {
         }
     }
 
-    private String callGroq(String userMessage, String systemPrompt, String userEmail, String platform) {
+    private String callGroq(String userMessage, List<Map<String, String>> history, String systemPrompt, String userEmail, String platform) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(groqApiKey);
@@ -158,6 +170,14 @@ public class ChatbotService {
         
         List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", systemPrompt));
+        
+        // Add history if present
+        if (history != null) {
+            for (Map<String, String> msg : history) {
+                messages.add(Map.of("role", msg.get("role"), "content", msg.get("content")));
+            }
+        }
+
         messages.add(Map.of("role", "user", "content", userMessage));
         requestBody.put("messages", messages);
         requestBody.put("tools", getGroqTools(platform));
@@ -339,21 +359,19 @@ public class ChatbotService {
         summary.put("parameters", Map.of("type", "object", "properties", new HashMap<>()));
         tools.add(summary);
 
-        // Tool: create_reminder (uniquement sur mobile)
-        if (!"web".equalsIgnoreCase(platform)) {
-            Map<String, Object> createReminder = new HashMap<>();
-            createReminder.put("name", "create_reminder");
-            createReminder.put("description", "Créer un rappel personnel ou une tâche.");
-            createReminder.put("parameters", Map.of(
-                "type", "object",
-                "properties", Map.of(
-                    "text", Map.of("type", "string"),
-                    "time", Map.of("type", "string")
-                ),
-                "required", List.of("text", "time")
-            ));
-            tools.add(createReminder);
-        }
+        // Tool: create_reminder
+        Map<String, Object> createReminder = new HashMap<>();
+        createReminder.put("name", "create_reminder");
+        createReminder.put("description", "Créer un rappel personnel, une note ou une tâche (ex: Rappelle moi de charger demain).");
+        createReminder.put("parameters", Map.of(
+            "type", "object",
+            "properties", Map.of(
+                "text", Map.of("type", "string", "description", "Le contenu du rappel"),
+                "time", Map.of("type", "string", "description", "L'heure ou date du rappel (ex: demain à 10h)")
+            ),
+            "required", List.of("text", "time")
+        ));
+        tools.add(createReminder);
 
         // Tool: create_order_draft
         Map<String, Object> createDraft = new HashMap<>();
@@ -535,9 +553,6 @@ public class ChatbotService {
                        sumClients.size(), orderCount, artCount);
 
             case "create_reminder":
-                if ("web".equalsIgnoreCase(platform)) {
-                    return "D\u00e9sol\u00e9, la cr\u00e9ation de rappels n'est disponible que sur l'application mobile Lumi\u00e8re. Veuillez vous connecter sur votre t\u00e9l\u00e9phone pour utiliser cette fonctionnalit\u00e9.";
-                }
                 String text = (String) args.get("text");
                 String timeStr = (String) args.get("time");
                 Notification note = new Notification();

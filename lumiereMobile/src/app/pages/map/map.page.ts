@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IonContent, IonHeader, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { NavController, ViewDidEnter } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, notificationsOutline, logOutOutline, busOutline } from 'ionicons/icons';
+import { arrowBackOutline, notificationsOutline, logOutOutline, busOutline, analyticsOutline, locationOutline, businessOutline } from 'ionicons/icons';
 import { ActivatedRoute } from '@angular/router';
 import { LivraisonService, LivraisonSimple } from '../../services/livraison.service';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
@@ -22,6 +22,7 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
   map: any = null;
   isLoading = false;
   isExpanded = false; // Toggle for bottom sheet expansion
+  private timeouts: any[] = [];
 
   constructor(
     public navCtrl: NavController,
@@ -29,7 +30,7 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
     private livraisonService: LivraisonService,
     private http: HttpClient
   ) {
-    addIcons({ arrowBackOutline, notificationsOutline, logOutOutline, busOutline });
+    addIcons({ arrowBackOutline, notificationsOutline, logOutOutline, busOutline, analyticsOutline, locationOutline, businessOutline });
   }
 
   ngOnInit() {
@@ -42,6 +43,7 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
   }
 
   ngOnDestroy() {
+    this.timeouts.forEach(t => clearTimeout(t));
     if (this.map) {
       this.map.remove();
     }
@@ -90,13 +92,18 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
       }).addTo(this.map);
 
       // 4. Force invalidateSize to fix the "gray area" or small map bug
-      setTimeout(() => {
-        if (this.map) {
-          this.map.invalidateSize();
-          // Force it again after a bit to be sure
-          setTimeout(() => this.map.invalidateSize(), 500);
-        }
+      const t1 = setTimeout(() => {
+        if (!this.map) return;
+        this.map.invalidateSize();
+        
+        // Force it again multiple times to be sure
+        const t2 = setTimeout(() => this.map?.invalidateSize(), 200);
+        const t3 = setTimeout(() => this.map?.invalidateSize(), 500);
+        const t4 = setTimeout(() => this.map?.invalidateSize(), 1000);
+        const t5 = setTimeout(() => this.map?.invalidateSize(), 2000);
+        this.timeouts.push(t2, t3, t4, t5);
       }, 300);
+      this.timeouts.push(t1);
 
       // 3. Géocoder et tracer la route
       this.geocodeAndPlot(livraison);
@@ -122,7 +129,7 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
         L.marker([lat1, lon1], {
             icon: L.divIcon({
               className: 'custom-map-icon',
-              html: `<div class="marker-pin start"><i class="fa fa-arrow-up"></i></div>`,
+              html: `<div class="marker-pin start"><ion-icon name="business-outline"></ion-icon></div>`,
               iconSize: [30, 30],
               iconAnchor: [15, 15]
             })
@@ -140,25 +147,34 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
             L.marker([lat2, lon2], {
                 icon: L.divIcon({
                   className: 'custom-map-icon',
-                  html: `<div class="marker-pin end"><i class="fa fa-arrow-down"></i></div>`,
+                  html: `<div class="marker-pin end"><ion-icon name="location-outline"></ion-icon></div>`,
                   iconSize: [30, 30],
                   iconAnchor: [15, 15]
                 })
             }).addTo(this.map).bindPopup('Destination: ' + destCity);
 
-            // Draw connecting dashed line
+            // Draw connecting path (Glowing effect)
             const latlngs: L.LatLngTuple[] = [ [lat1, lon1], [lat2, lon2] ];
+            
+            // Path Shadow
+            L.polyline(latlngs, {
+                color: '#3b82f6',
+                weight: 8,
+                opacity: 0.15,
+                lineCap: 'round'
+            }).addTo(this.map);
+
+            // Path Main
             const polyline = L.polyline(latlngs, {
                 color: '#3b82f6', 
                 weight: 4, 
-                dashArray: '8, 12',
+                dashArray: '10, 15',
                 lineCap: 'round'
             }).addTo(this.map);
             
-            // Adjust bounds to fit both points
-            this.map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+            // Adjust bounds
+            this.map.fitBounds(polyline.getBounds(), { padding: [100, 100] });
 
-            // Place dynamic truck marker (EXACT API MAPS Logic)
             this.plotTruck(livraison, lat1, lon1, lat2, lon2);
         });
     });
@@ -192,11 +208,16 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
     L.marker([truckLat, truckLon], {
         icon: L.divIcon({
            className: 'custom-map-icon',
-           html: `<div class="truck-marker" style="background-color:${color}"><i class="fa fa-truck"></i></div>`,
-           iconSize: [40, 40],
-           iconAnchor: [20, 20]
+           html: `<div class="truck-marker" style="background-color:${color}"><ion-icon name="bus-outline"></ion-icon></div>`,
+           iconSize: [48, 48],
+           iconAnchor: [24, 24]
         })
     }).addTo(this.map).bindPopup(`<b>Transporteur</b><br>${livraison.chauffeur || 'En route'}`);
+
+    // Follow truck if GPS is active or it's the first plot
+    if (gpsActif) {
+        this.map.panTo([truckLat, truckLon], { animate: true });
+    }
   }
 
   getStatusKey(statut: string): string {
@@ -233,7 +254,14 @@ export class MapPage implements OnInit, OnDestroy, ViewDidEnter {
     this.isExpanded = !this.isExpanded;
   }
 
+  replotRoute() {
+    if (this.selectedLivraison && this.map) {
+      this.geocodeAndPlot(this.selectedLivraison);
+    }
+  }
+
   logout() {
     this.navCtrl.navigateRoot('/login');
   }
 }
+

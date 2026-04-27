@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {
@@ -201,7 +201,7 @@ export class HomePage implements OnInit {
     // Check for login success flag
     const showLoginSuccess = sessionStorage.getItem('login_success');
     if (showLoginSuccess) {
-      this.toastService.show('Connexion réussie ! Bienvenue sur Lumière.', 'success');
+      this.toastService.show('Connexion réussie ! Bienvenue sur OTFLOW.', 'success');
       sessionStorage.removeItem('login_success');
     }
 
@@ -465,3 +465,4 @@ export class HomePage implements OnInit {
     });
   }
 }
+

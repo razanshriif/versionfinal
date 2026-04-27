@@ -1,4 +1,4 @@
-export interface Client {
+﻿export interface Client {
   id?: number;
   code?: number;
   codeclient?: string;
@@ -31,3 +31,4 @@ export interface Client {
   fax?: string;
   email?: string;
 }
+

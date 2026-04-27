@@ -1,4 +1,4 @@
-
+﻿
 export interface Ordre {
     id?: number;
     orderNumber?: string;
@@ -32,3 +32,4 @@ export interface Ordre {
     commentaires?: string[];
     dateSaisie?: string | Date;
 }
+

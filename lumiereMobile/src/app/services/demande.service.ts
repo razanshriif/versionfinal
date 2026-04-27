@@ -1,5 +1,5 @@
-// src/app/services/demande.service.ts
-// Adapté pour fonctionner avec le backend lumiere réel
+﻿// src/app/services/demande.service.ts
+// Adapté pour fonctionner avec le backend Otflow réel
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -99,3 +99,4 @@ export class DemandeService {
     return this.http.delete<void>(`${this.API_URL}/${id}`, this.authHeaders());
   }
 }
+

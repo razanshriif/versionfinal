@@ -1,7 +1,7 @@
-<ion-header class="ion-no-border">
+﻿<ion-header class="ion-no-border">
   <div class="lum-logo-bar">
     <div class="lum-logo-wrap">
-      <img src="assets/icon/lum.png" alt="L" />
+      <img src="assets/otflow-horizontal.png" alt="Otflow" />
     </div>
     <div class="lum-logo-actions">
       <button class="lum-icon-btn" (click)="goToNotifications()">
@@ -33,12 +33,14 @@
 
     <!-- ── Avatar Card ── -->
     <div class="profile-hero-card fade-up">
-      <div class="avatar-wrapper" (click)="editField('firstname')">
-        <span class="avatar-initials">{{ getUserInitials() }}</span>
+      <div class="avatar-wrapper" (click)="fileInput.click()">
+        <img *ngIf="user.profileImageBase64" [src]="user.profileImageBase64" class="avatar-img" />
+        <span *ngIf="!user.profileImageBase64" class="avatar-initials">{{ getUserInitials() }}</span>
         <div class="avatar-overlay">
-          <ion-icon name="create-outline"></ion-icon>
+          <ion-icon name="camera-outline"></ion-icon>
         </div>
       </div>
+      <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
 
       <div class="profile-identity">
         <h2 class="profile-fullname">{{ user.firstname }} {{ user.lastname }}</h2>
@@ -170,9 +172,12 @@
 
     <!-- Version footer -->
     <div class="version-footer fade-up">
-      <span class="version-text">Version 2.4.0 — Lumière Logistics</span>
+      <span class="version-text">Version 2.4.0 — OTFLOW Logistics</span>
     </div>
 
   </div>
 
 </ion-content>
+
+
+
